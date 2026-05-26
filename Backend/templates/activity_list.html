@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}Activities - Loan Admin{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2>Customer Activity Log</h2>
+
+    {% if activities %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Activity Type</th>
+                    <th>Description</th>
+                    <th>Timestamp</th>
+                    <th>IP Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for activity in activities %}
+                    <tr>
+                        <td>{{ activity.id }}</td>
+                        <td>{{ activity.customer }}</td>
+                        <td>
+                            {% if activity.activity_type == 'login' %}
+                                <span class="badge badge-info">{{ activity.get_activity_type_display }}</span>
+                            {% elif activity.activity_type == 'application' %}
+                                <span class="badge badge-warning">{{ activity.get_activity_type_display }}</span>
+                            {% elif activity.activity_type == 'payment' %}
+                                <span class="badge badge-success">{{ activity.get_activity_type_display }}</span>
+                            {% elif activity.activity_type == 'profile_update' %}
+                                <span class="badge badge-primary">{{ activity.get_activity_type_display }}</span>
+                            {% else %}
+                                <span class="badge badge-info">{{ activity.get_activity_type_display }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ activity.description }}</td>
+                        <td>{{ activity.timestamp|date:"M d, Y H:i:s" }}</td>
+                        <td>{{ activity.ip_address|default:"-" }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No activities found.</p>
+    {% endif %}
+</div>
+{% endblock %}

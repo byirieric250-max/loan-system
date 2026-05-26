@@ -1,0 +1,6 @@
+{% extends "admin/base_site.html" %}
+
+{% block userlinks %}
+{{ block.super }}
+<a href="/admin/logout/" class="button" style="background-color: #e74c3c; color: white; padding: 8px 16px; border-radius: 4px; text-decoration: none; margin-left: 10px;">Logout</a>
+{% endblock %}

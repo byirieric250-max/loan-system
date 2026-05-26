@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Loan Admin{% endblock %}
+
+{% block content %}
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="number">{{ total_applications }}</div>
+        <div class="label">Total Applications</div>
+    </div>
+    <div class="stat-card success">
+        <div class="number">{{ approved_loans }}</div>
+        <div class="label">Approved Loans</div>
+    </div>
+    <div class="stat-card warning">
+        <div class="number">{{ pending_loans }}</div>
+        <div class="label">Pending Loans</div>
+    </div>
+    <div class="stat-card danger">
+        <div class="number">{{ rejected_loans }}</div>
+        <div class="label">Rejected Loans</div>
+    </div>
+    <div class="stat-card info">
+        <div class="number">{{ active_loans }}</div>
+        <div class="label">Active Loans</div>
+    </div>
+    <div class="stat-card danger">
+        <div class="number">{{ overdue_loans }}</div>
+        <div class="label">Overdue Loans</div>
+    </div>
+    <div class="stat-card success">
+        <div class="number">${{ total_payments|floatformat:2 }}</div>
+        <div class="label">Total Payments</div>
+    </div>
+    <div class="stat-card info">
+        <div class="number">{{ payment_count }}</div>
+        <div class="label">Payment Count</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">${{ total_loan_amount|floatformat:2 }}</div>
+        <div class="label">Total Loan Amount</div>
+    </div>
+    <div class="stat-card">
+        <div class="number">{{ total_customers }}</div>
+        <div class="label">Total Customers</div>
+    </div>
+    <div class="stat-card success">
+        <div class="number">{{ active_customers }}</div>
+        <div class="label">Active Customers</div>
+    </div>
+    <div class="stat-card info">
+        <div class="number">{{ recent_activities }}</div>
+        <div class="label">Activities (7 Days)</div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Recent Customer Activities</h2>
+    {% if recent_activity_list %}
+        <div class="activity-list">
+            {% for activity in recent_activity_list %}
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        {{ activity.activity_type|slice:":1"|upper }}
+                    </div>
+                    <div class="activity-content">
+                        <strong>{{ activity.customer }}</strong> - {{ activity.description }}
+                        <div class="activity-time">{{ activity.timestamp|date:"M d, Y H:i" }}</div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p>No recent activities found.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Pending Loan Applications ({{ pending_loans }})</h2>
+    {% if pending_applications %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Product</th>
+                    <th>Applied Date</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loan in pending_applications %}
+                <tr>
+                    <td>#{{ loan.id }}</td>
+                    <td>{{ loan.customer.first_name }} {{ loan.customer.last_name }}</td>
+                    <td>${{ loan.amount|floatformat:2 }}</td>
+                    <td>{{ loan.loan_product.name|default:"N/A" }}</td>
+                    <td>{{ loan.application_date|date:"M d, Y" }}</td>
+                    <td>
+                        <a href="/admin/loan/loan/{{ loan.id }}/change/" class="btn btn-sm btn-primary">Review</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No pending applications.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Recently Approved Loans</h2>
+    {% if recent_approved %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Product</th>
+                    <th>Approved Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loan in recent_approved %}
+                <tr>
+                    <td>#{{ loan.id }}</td>
+                    <td>{{ loan.customer.first_name }} {{ loan.customer.last_name }}</td>
+                    <td>${{ loan.amount|floatformat:2 }}</td>
+                    <td>{{ loan.loan_product.name|default:"N/A" }}</td>
+                    <td>{{ loan.approval_date|date:"M d, Y" }}</td>
+                    <td><span class="badge badge-success">Approved</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No recently approved loans.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <h2>Business Performance Overview</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Metric</th>
+                <th>Value</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Total Applications</td>
+                <td>{{ total_applications }}</td>
+                <td><span class="badge badge-info">All Time</span></td>
+            </tr>
+            <tr>
+                <td>Approval Rate</td>
+                <td>{% if total_applications > 0 %}{{ approved_loans|floatformat:1 }}%{% else %}0%{% endif %}</td>
+                <td><span class="badge badge-success">Performance</span></td>
+            </tr>
+            <tr>
+                <td>Active Loan Portfolio</td>
+                <td>${{ total_loan_amount|floatformat:2 }}</td>
+                <td><span class="badge badge-primary">Portfolio</span></td>
+            </tr>
+            <tr>
+                <td>Revenue Collected</td>
+                <td>${{ total_payments|floatformat:2 }}</td>
+                <td><span class="badge badge-success">Revenue</span></td>
+            </tr>
+            <tr>
+                <td>Customer Base</td>
+                <td>{{ total_customers }} ({{ active_customers }} active)</td>
+                <td><span class="badge badge-info">Growth</span></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}
