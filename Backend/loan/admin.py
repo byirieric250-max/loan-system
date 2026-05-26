@@ -19,7 +19,7 @@ class RepaymentScheduleInline(admin.TabularInline):
 class DocumentInline(admin.TabularInline):
     model = Document
     extra = 0
-    readonly_fields = ['upload_date']
+    readonly_fields = ['upload_date', 'document_type']
 
 
 @admin.register(LoanProduct)

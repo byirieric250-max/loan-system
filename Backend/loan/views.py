@@ -1,4 +1,5 @@
 from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Sum, Q
 from django.db.models.functions import Coalesce
 from django.utils import timezone
@@ -7,6 +8,7 @@ from decimal import Decimal, InvalidOperation
 from .models import Loan, Payment, Customer, CustomerActivity
 
 
+@login_required(login_url='/admin/login/')
 def dashboard(request):
     try:
         # Total loan applications
@@ -133,6 +135,7 @@ def dashboard(request):
         return render(request, 'dashboard.html', context)
 
 
+@login_required(login_url='/admin/login/')
 def loan_list(request):
     try:
         loans = Loan.objects.all().select_related('customer')
@@ -155,6 +158,7 @@ def loan_list(request):
         return render(request, 'loan_list.html', context)
 
 
+@login_required(login_url='/admin/login/')
 def payment_list(request):
     try:
         payments = Payment.objects.all().select_related('loan__customer')
@@ -171,6 +175,7 @@ def payment_list(request):
         return render(request, 'payment_list.html', context)
 
 
+@login_required(login_url='/admin/login/')
 def customer_list(request):
     try:
         customers = Customer.objects.all()
@@ -187,6 +192,7 @@ def customer_list(request):
         return render(request, 'customer_list.html', context)
 
 
+@login_required(login_url='/admin/login/')
 def activity_list(request):
     try:
         activities = CustomerActivity.objects.all().select_related('customer')

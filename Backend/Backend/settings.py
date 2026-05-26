@@ -177,4 +177,5 @@ REST_FRAMEWORK = {
 # Logout redirect to admin login
 LOGOUT_REDIRECT_URL = '/admin/login/'
 LOGIN_REDIRECT_URL = '/admin/'
+LOGIN_URL = '/admin/login/'
 
